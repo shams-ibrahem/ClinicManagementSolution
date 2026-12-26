@@ -25,6 +25,8 @@ namespace ClinicManagement
             var filePath = Path.Combine(app.Environment.ContentRootPath, "DataSeeding", "Files");
 
             await ClinicDataSeeder.SeedAsync(dbContext, filePath, logger);
+
+            await DoctorDataSeeder.SeedAsync(dbContext, filePath, logger);
         }
     }
 }

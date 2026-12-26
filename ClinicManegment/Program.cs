@@ -34,6 +34,7 @@ namespace ClinicManegment
             });
             builder.Services.AddScoped(typeof(IGenericRepository<>), typeof(GenericRepository<>));
             builder.Services.AddScoped<IClinicService, ClinicService>();
+            builder.Services.AddScoped<IDoctorService, DoctorService>();
             #endregion
 
             #region Middlewares

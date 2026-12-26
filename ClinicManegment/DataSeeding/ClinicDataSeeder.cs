@@ -26,7 +26,7 @@ namespace ClinicManagement.DataSeeding
 
             if (!File.Exists(path))
             {
-                throw new FileNotFoundException($"Seed filenot found: {path}");
+                throw new FileNotFoundException($"Seed file not found: {path}");
             }
 
             var options = new JsonSerializerOptions { PropertyNameCaseInsensitive  = true };

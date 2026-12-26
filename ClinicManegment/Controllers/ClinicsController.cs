@@ -37,7 +37,7 @@ namespace ClinicManagement.Controllers
         [HttpPost]
         [ProducesResponseType(StatusCodes.Status201Created)]
         [ProducesResponseType(StatusCodes.Status400BadRequest)]
-        public async Task<ActionResult<ClinicDto>> Craete(CreateClinicDto dto, CancellationToken ct)
+        public async Task<ActionResult<ClinicDto>> Create(CreateClinicDto dto, CancellationToken ct)
         {
             var clinic = await _clinicService.CreateAsync(dto, ct);
 
@@ -48,7 +48,7 @@ namespace ClinicManagement.Controllers
         [ProducesResponseType(StatusCodes.Status204NoContent)]
         [ProducesResponseType(StatusCodes.Status400BadRequest)]
         [ProducesResponseType(StatusCodes.Status404NotFound)]
-        public async Task<IActionResult> Ubdate(int id, UpdateClinicDto dto, CancellationToken ct)
+        public async Task<IActionResult> Update(int id, UpdateClinicDto dto, CancellationToken ct)
         {
             return await _clinicService.UpdateAsync(id, dto, ct) ? NoContent() : NotFound();
         }

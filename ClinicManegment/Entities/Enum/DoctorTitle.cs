@@ -1,4 +1,4 @@
-﻿namespace ClinicManagement.Enum
+﻿namespace ClinicManagement.Entities.Enum
 {
     public enum DoctorTitle
     {

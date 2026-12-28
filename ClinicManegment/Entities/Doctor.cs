@@ -1,4 +1,4 @@
-﻿using ClinicManagement.Enum;
+﻿using ClinicManagement.Entities.Enum;
 
 namespace ClinicManagement.Entities
 {

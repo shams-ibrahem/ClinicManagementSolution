@@ -2,6 +2,7 @@
 using ClinicManagement.Entities;
 using Microsoft.EntityFrameworkCore;
 using System.Text.Json;
+using System.Text.Json.Serialization;
 
 namespace ClinicManagement.DataSeeding
 {
@@ -17,6 +18,14 @@ namespace ClinicManagement.DataSeeding
                 logger.LogInformation($"Seeded {clinics.Count} clinics");
             }
 
+            if (!await dbContext.Patients.AnyAsync(ct))
+            {
+                var patients = LoadFromJson<Patient>(filePath, "patients.json");
+                dbContext.Patients.AddRange(patients);
+
+                logger.LogInformation($"Seeded {patients.Count} patients");
+            }
+
             if (dbContext.ChangeTracker.HasChanges())
                 await dbContext.SaveChangesAsync(ct);
         }
@@ -30,6 +39,8 @@ namespace ClinicManagement.DataSeeding
             }
 
             var options = new JsonSerializerOptions { PropertyNameCaseInsensitive  = true };
+
+            options.Converters.Add(new JsonStringEnumConverter());
 
             return JsonSerializer.Deserialize<List<T>>(File.ReadAllText(path), options) ?? [];
         }

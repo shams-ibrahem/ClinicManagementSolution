@@ -1,0 +1,11 @@
+﻿using ClinicManagement.Entities;
+
+namespace ClinicManagement.Repositories.Interfaces
+{
+    public interface IAppointmentRepository:IGenericRepository<Appointment>
+    {
+        Task<bool> HasDoctorOverlapAsync(int doctorId, DateTime start, DateTime end, CancellationToken ct = default);
+        Task<IEnumerable<Appointment>> SearchAsync(int? doctorId, DateOnly? date, CancellationToken ct = default);
+        Task<Appointment?> GetByIdWithDetalis(int id, CancellationToken ct = default);
+    }
+}

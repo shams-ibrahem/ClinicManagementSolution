@@ -9,7 +9,7 @@ namespace ClinicManagement.Repositories.Classes
     public class GenericRepository<TEntity> : IGenericRepository<TEntity> where TEntity : BaseEntity
     {
         private readonly ClinicDbContext _dbContext;
-        private readonly DbSet<TEntity> _set;
+        protected readonly DbSet<TEntity> _set;
 
         public GenericRepository(ClinicDbContext dbContext)
         {
@@ -39,7 +39,7 @@ namespace ClinicManagement.Repositories.Classes
             return await _set.AsNoTracking().ToListAsync(ct);
         }
 
-        public async Task<TEntity?> GetById(int id, CancellationToken ct = default)
+        public async Task<TEntity?> GetByIdAsync(int id, CancellationToken ct = default)
         {
             return await _set.FindAsync([id], ct);
         }

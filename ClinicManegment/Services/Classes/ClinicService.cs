@@ -20,7 +20,7 @@ namespace ClinicManagement.Services.Classes
 
         public async Task<bool> ChangeStatusAsync(int id, UpdateClinicStatusDto dto, CancellationToken ct = default)
         {
-            var clinic = await _clinicRepository.GetById(id, ct);
+            var clinic = await _clinicRepository.GetByIdAsync(id, ct);
 
             if (clinic is null) return false;
 
@@ -41,7 +41,7 @@ namespace ClinicManagement.Services.Classes
 
         public async Task<bool> DeleteAsync(int id, CancellationToken ct = default)
         {
-            var clinic = await _clinicRepository.GetById(id, ct);
+            var clinic = await _clinicRepository.GetByIdAsync(id, ct);
            
             if (clinic is null) return false;
 
@@ -58,14 +58,14 @@ namespace ClinicManagement.Services.Classes
 
         public async Task<ClinicDto?> GetByIdAsync(int id, CancellationToken ct = default)
         {
-            var clinic = await _clinicRepository.GetById(id, ct);
+            var clinic = await _clinicRepository.GetByIdAsync(id, ct);
 
             return _mapper.Map<ClinicDto>(clinic);
         }
 
         public async Task<bool> UpdateAsync(int id, UpdateClinicDto dto, CancellationToken ct = default)
         {
-            var clinic = await _clinicRepository.GetById(id, ct);
+            var clinic = await _clinicRepository.GetByIdAsync(id, ct);
 
             if (clinic is null) return false;
 

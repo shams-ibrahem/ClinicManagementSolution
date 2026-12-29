@@ -24,7 +24,7 @@ namespace ClinicManagement.Services.Classes
             if (await _doctorRepository.AnyAsync(d => d.FullName == dto.FullName, ct))
                 throw new ConflictException($"Doctor with Name {dto.FullName} already Exists");
 
-            var clinic = await _clinicRepository.GetById(dto.ClinicId, ct);
+            var clinic = await _clinicRepository.GetByIdAsync(dto.ClinicId, ct);
 
             if (clinic is null) return null;
 
@@ -37,7 +37,7 @@ namespace ClinicManagement.Services.Classes
 
         public async Task<bool> DeleteAsync(int id, CancellationToken ct = default)
         {
-            var doctor = await _doctorRepository.GetById(id, ct);
+            var doctor = await _doctorRepository.GetByIdAsync(id, ct);
 
             if (doctor is null) return false;
 
@@ -58,21 +58,21 @@ namespace ClinicManagement.Services.Classes
 
         public async Task<DoctorDto?> GetByIdAsync(int id, CancellationToken ct = default)
         {
-            var doctor = await _doctorRepository.GetById(id, ct);
+            var doctor = await _doctorRepository.GetByIdAsync(id, ct);
 
             return _mapper.Map<DoctorDto>(doctor);
         }
 
         public async Task<bool> UpdateAsync(int id, UpdateDoctorDto dto, CancellationToken ct = default)
         {
-            var doctor = await _doctorRepository.GetById(id, ct);
+            var doctor = await _doctorRepository.GetByIdAsync(id, ct);
 
             if (doctor is null) return false;
             
             if (await _doctorRepository.AnyAsync(d => d.FullName == dto.FullName, ct))
                 throw new ConflictException($"Doctor with Name {dto.FullName} already Exists");
 
-            var clinic = await _clinicRepository.GetById(dto.ClinicId, ct);
+            var clinic = await _clinicRepository.GetByIdAsync(dto.ClinicId, ct);
 
             if (clinic is null) return false;
 

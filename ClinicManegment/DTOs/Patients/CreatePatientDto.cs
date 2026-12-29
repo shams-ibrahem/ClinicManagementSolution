@@ -1,4 +1,5 @@
 ﻿using ClinicManagement.Entities.Enum;
+using System.ComponentModel.DataAnnotations;
 
 namespace ClinicManagement.DTOs.Patients
 {

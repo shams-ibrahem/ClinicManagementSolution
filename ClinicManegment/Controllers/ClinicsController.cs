@@ -1,21 +1,25 @@
 ﻿using ClinicManagement.DTOs.Clinics;
+using ClinicManagement.DTOs.Patients;
 using ClinicManagement.Exceptions;
 using ClinicManagement.Services.Interfaces;
+using FluentValidation;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Http.HttpResults;
 using Microsoft.AspNetCore.Mvc;
 
 namespace ClinicManagement.Controllers
 {
-    [Route("api/[controller]")]
-    [ApiController]
-    public class ClinicsController : ControllerBase
+    public class ClinicsController : ApiBaseController
     {
         private readonly IClinicService _clinicService;
+        private readonly IValidator<CreateClinicDto> _createValidator;
+        private readonly IValidator<UpdateClinicDto> _updateValidator;
 
-        public ClinicsController(IClinicService clinicService)
+        public ClinicsController(IClinicService clinicService, IValidator<CreateClinicDto> createValidator, IValidator<UpdateClinicDto> updateValidator)
         {
             _clinicService = clinicService;
+            _createValidator = createValidator;
+            _updateValidator = updateValidator;
         }
 
         [HttpGet]
@@ -43,6 +47,11 @@ namespace ClinicManagement.Controllers
         [ProducesResponseType(StatusCodes.Status500InternalServerError)]
         public async Task<ActionResult<ClinicDto>> Create(CreateClinicDto dto, CancellationToken ct)
         {
+            var result = await _createValidator.ValidateAsync(dto, ct);
+
+            if (!result.IsValid)
+                return ValidationProblem(ToModelState(result));
+
             var clinic = await _clinicService.CreateAsync(dto, ct);
             
             return CreatedAtAction(nameof(GetById), new { id = clinic.Id }, clinic);
@@ -57,6 +66,11 @@ namespace ClinicManagement.Controllers
         [ProducesResponseType(StatusCodes.Status500InternalServerError)]
         public async Task<IActionResult> Update(int id, UpdateClinicDto dto, CancellationToken ct)
         {
+            var result = await _updateValidator.ValidateAsync(dto, ct);
+
+            if (!result.IsValid)
+                return ValidationProblem(ToModelState(result));
+
             return await _clinicService.UpdateAsync(id, dto, ct) ? NoContent() : NotFound();
         }
 

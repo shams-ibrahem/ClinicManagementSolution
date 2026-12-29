@@ -7,6 +7,8 @@ using ClinicManagement.Repositories.Classes;
 using ClinicManagement.Repositories.Interfaces;
 using ClinicManagement.Services.Classes;
 using ClinicManagement.Services.Interfaces;
+using ClinicManagement.Validators.Patients;
+using FluentValidation;
 using Microsoft.EntityFrameworkCore;
 
 namespace ClinicManegment
@@ -37,8 +39,11 @@ namespace ClinicManegment
             builder.Services.AddScoped<IClinicService, ClinicService>();
             builder.Services.AddScoped<IDoctorService, DoctorService>();
             builder.Services.AddScoped<IPatientService, PatientService>();
+            builder.Services.AddScoped<IAppointmentRepository, AppointmentRepository>();
+            builder.Services.AddScoped<IAppointmentService, AppointmentService>();
 
             builder.Services.AddExceptionHandler<GlobalExceptionHandler>().AddProblemDetails();
+            builder.Services.AddValidatorsFromAssemblyContaining<CreatePatientDtoVaildator>();
             #endregion
 
             #region Middlewares

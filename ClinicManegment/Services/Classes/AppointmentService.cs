@@ -11,15 +11,17 @@ namespace ClinicManagement.Services.Classes
     public class AppointmentService : IAppointmentService
     {
         private readonly IAppointmentRepository _appointmentRepository;
-        private readonly IGenericRepository<Doctor> _doctorRepository;
+        private readonly IDoctorRepository _doctorRepository;
         private readonly IGenericRepository<Patient> _patientRepository;
+        private readonly IGenericRepository<Clinic> _clinicRepository;
         private readonly IMapper _mapper;
 
-        public AppointmentService(IAppointmentRepository appointmentRepository, IGenericRepository<Doctor> doctorRepository, IGenericRepository<Patient> patientRepository, IMapper mapper)
+        public AppointmentService(IAppointmentRepository appointmentRepository, IDoctorRepository doctorRepository, IGenericRepository<Patient> patientRepository,IGenericRepository<Clinic> clinicRepository, IMapper mapper)
         {
             _appointmentRepository = appointmentRepository;
             _doctorRepository = doctorRepository;
             _patientRepository = patientRepository;
+            _clinicRepository = clinicRepository;
             _mapper = mapper;
         }
 
@@ -44,19 +46,24 @@ namespace ClinicManagement.Services.Classes
 
         public async Task<AppointmentDto> CreateAsync(CreateAppointmentDto dto, CancellationToken ct = default)
         {
-            var doctor = await _doctorRepository.GetByIdAsync(dto.DoctorId, ct) 
+            var doctor = await _doctorRepository.GetDoctorWithClinicAsync(dto.DoctorId, ct) 
                 ?? throw new BadRequestException($"Doctor {dto.DoctorId} does not exists");
 
             if (!await _patientRepository.AnyAsync(p => p.Id == dto.PatientId, ct))
                 throw new BadRequestException($"Patient {dto.PatientId} does not exists");
 
-            if (!doctor.Clinic.IsActive)
-                throw new ConflictException($"Clinic '{doctor.Clinic.Name}' is inactive and can not take new bookings");
+            var clinic = await _clinicRepository.GetByIdAsync(doctor.ClinicId, ct);
 
-            var end = dto.StartTime.AddMinutes(dto.DurationMintues);
+            if (clinic is null || !clinic.IsActive)
+                throw new ConflictException("The doctor's clinic is inactive and cannot take new bookings");
+
+            var end = dto.StartTime.AddMinutes(dto.DurationMinutes);
+
+            if (await _appointmentRepository.HasPatientOverlapAsync(dto.PatientId, dto.StartTime, end, ct))
+                throw new ConflictException("The patient already has a scheduled appointment during this time");
 
             if (await _appointmentRepository.HasDoctorOverlapAsync(dto.DoctorId, dto.StartTime, end, ct))
-                throw new ConflictException("The doctor already g=has an appointment at this time");
+                throw new ConflictException("The doctor already has an appointment at this time");
 
             var appointment = _mapper.Map<Appointment>(dto);
 

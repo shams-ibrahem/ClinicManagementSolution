@@ -1,4 +1,5 @@
 ﻿using AutoMapper;
+using ClinicManagement.DTOs.Appointments;
 using ClinicManagement.DTOs.Patients;
 using ClinicManagement.Entities;
 using ClinicManagement.Exceptions;
@@ -10,11 +11,13 @@ namespace ClinicManagement.Services.Classes
     public class PatientService : IPatientService
     {
         private readonly IGenericRepository<Patient> _patientRepository;
+        private readonly IAppointmentRepository _appointmentRepository;
         private readonly IMapper _mapper;
 
-        public PatientService(IGenericRepository<Patient> patientRepository, IMapper mapper)
+        public PatientService(IGenericRepository<Patient> patientRepository,IAppointmentRepository appointmentRepository ,IMapper mapper)
         {
             _patientRepository = patientRepository;
+            _appointmentRepository = appointmentRepository;
             _mapper = mapper;
         }
 
@@ -36,6 +39,9 @@ namespace ClinicManagement.Services.Classes
 
             if(patient is null) return false;
 
+            if (await _appointmentRepository.AnyAsync(a => a.PatientId == id))
+                throw new ConflictException("This patient cannot be deleted because they have appointments");
+
             await _patientRepository.DeleteAsync(patient, ct);
 
             return true;
@@ -46,6 +52,16 @@ namespace ClinicManagement.Services.Classes
             var patients = await _patientRepository.GetAllAsync(ct);
 
             return _mapper.Map<IEnumerable<PatientDto>>(patients);
+        }
+
+        public async Task<IEnumerable<AppointmentDto>?> GetAppointmentsAsync(int patientId, CancellationToken ct = default)
+        {
+            if (!await _patientRepository.AnyAsync(p => p.Id == patientId))
+                return null;
+
+            var appointments = await _appointmentRepository.GetPatientAppointmentsAsync(patientId, ct);
+
+            return _mapper.Map<IEnumerable<AppointmentDto>>(appointments);
         }
 
         public async Task<PatientDto?> GetByIdAsync(int id, CancellationToken ct = default)

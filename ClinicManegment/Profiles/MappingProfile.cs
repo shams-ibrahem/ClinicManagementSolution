@@ -46,8 +46,8 @@ namespace ClinicManagement.Profiles
                 .ForMember(dest => dest.PatientName, opt => opt.MapFrom(src => src.Patient.FullName))
                 .ForMember(dest => dest.DoctorName, opt => opt.MapFrom(src => src.Doctor.FullName));
 
-            CreateMap<CreateAppointmentDto, AppointmentDto>()
-                .ForMember(dest => dest.EndTime, opt => opt.MapFrom(src => src.StartTime.AddMinutes(src.DurationMintues)));
+            CreateMap<CreateAppointmentDto, Appointment>()
+                .ForMember(dest => dest.EndTime, opt => opt.MapFrom(src => src.StartTime.AddMinutes(src.DurationMinutes)));
         }
     }
 }

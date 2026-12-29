@@ -14,7 +14,7 @@ namespace ClinicManagement.Validators.Appointments
 
             RuleFor(a => a.StartTime).GreaterThan(_ => DateTime.Now).WithMessage("The Appointment Must Start in the future.");
 
-            RuleFor(a => a.DurationMintues).Must(d => AllowedDurations.Contains(d)).WithMessage("The Duration must be 15,30,45 or 60 minutes.");
+            RuleFor(a => a.DurationMinutes).Must(d => AllowedDurations.Contains(d)).WithMessage("The Duration must be 15,30,45 or 60 minutes.");
         }
     }
 }

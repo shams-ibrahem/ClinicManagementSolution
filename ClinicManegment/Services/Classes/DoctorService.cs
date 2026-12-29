@@ -11,12 +11,14 @@ namespace ClinicManagement.Services.Classes
     {
         private readonly IGenericRepository<Doctor> _doctorRepository;
         private readonly IGenericRepository<Clinic> _clinicRepository;
+        private readonly IAppointmentRepository _appointmentRepository;
         private readonly IMapper _mapper;
 
-        public DoctorService(IGenericRepository<Doctor> doctorRepository,IGenericRepository<Clinic> clinicRepository, IMapper mapper)
+        public DoctorService(IGenericRepository<Doctor> doctorRepository,IGenericRepository<Clinic> clinicRepository,IAppointmentRepository appointmentRepository ,IMapper mapper)
         {
             _doctorRepository = doctorRepository;
             _clinicRepository = clinicRepository;
+            _appointmentRepository = appointmentRepository;
             _mapper = mapper;
         }
         public async Task<DoctorDto?> CreateAsync(CreateDoctorDto dto, CancellationToken ct = default)
@@ -40,6 +42,9 @@ namespace ClinicManagement.Services.Classes
             var doctor = await _doctorRepository.GetByIdAsync(id, ct);
 
             if (doctor is null) return false;
+
+            if (await _appointmentRepository.HasUpcomingAppointmentForDoctorAsync(id, DateTime.Now, ct))
+                throw new ConflictException("This doctor cannot be deleted because they have upcoming appointments");
 
             var result = await _doctorRepository.DeleteAsync(doctor, ct);
 

@@ -19,9 +19,27 @@ namespace ClinicManagement.Repositories.Classes
             return _set.Include(a => a.Patient).Include(a => a.Doctor).ThenInclude(d => d.Clinic).FirstOrDefaultAsync(a => a.Id == id, ct);
         }
 
+        public async Task<IEnumerable<Appointment>> GetPatientAppointmentsAsync(int patientId, CancellationToken ct = default)
+        {
+            return await _set.Include(a =>a.Patient).Include(a=>a.Doctor).ThenInclude(d=>d.Clinic)
+                .Where(a=>a.PatientId == patientId)
+                .OrderByDescending(a=>a.StartTime)
+                .AsNoTracking().ToListAsync();
+        }
+
         public Task<bool> HasDoctorOverlapAsync(int doctorId, DateTime start, DateTime end, CancellationToken ct = default)
         {
             return _set.AnyAsync(a => a.DoctorId == doctorId && a.Status == AppointmentStatus.Scheduled && a.StartTime < end && start < a.EndTime);
+        }
+
+        public Task<bool> HasPatientOverlapAsync(int patientId, DateTime start, DateTime end, CancellationToken ct = default)
+        {
+            return _set.AnyAsync(a => a.PatientId == patientId && a.Status == AppointmentStatus.Scheduled && a.StartTime < end && start < a.EndTime);
+        }
+
+        public Task<bool> HasUpcomingAppointmentForDoctorAsync(int doctorId, DateTime from, CancellationToken ct = default)
+        {
+            return _set.AnyAsync(a => a.DoctorId == doctorId && a.Status == AppointmentStatus.Scheduled && a.StartTime > from);
         }
 
         public async Task<IEnumerable<Appointment>> SearchAsync(int? doctorId, DateOnly? date, CancellationToken ct = default)

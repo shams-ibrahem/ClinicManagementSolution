@@ -6,12 +6,12 @@ using Microsoft.AspNetCore.Mvc;
 
 namespace ClinicManagement.Controllers
 {
-    public class AppointmentController : ApiBaseController
+    public class AppointmentsController : ApiBaseController
     {
         private readonly IAppointmentService _appointmentService;
         private readonly IValidator<CreateAppointmentDto> _creatValidator;
 
-        public AppointmentController(IAppointmentService appointmentService, IValidator<CreateAppointmentDto> creatValidator)
+        public AppointmentsController(IAppointmentService appointmentService, IValidator<CreateAppointmentDto> creatValidator)
         {
             _appointmentService = appointmentService;
             _creatValidator = creatValidator;

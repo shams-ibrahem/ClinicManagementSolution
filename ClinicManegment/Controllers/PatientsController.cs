@@ -1,4 +1,5 @@
-﻿using ClinicManagement.DTOs.Patients;
+﻿using ClinicManagement.DTOs.Appointments;
+using ClinicManagement.DTOs.Patients;
 using ClinicManagement.Services.Interfaces;
 using FluentValidation;
 using Microsoft.AspNetCore.Http;
@@ -65,10 +66,20 @@ namespace ClinicManagement.Controllers
             return await _patientService.UpdateASync(id, dto, ct)? NoContent() : NotFound();
         }
 
+        [HttpGet("{id:int}/appointments")]
+        [ProducesResponseType(StatusCodes.Status200OK)]
+        [ProducesResponseType(StatusCodes.Status404NotFound)]
+        public async Task<ActionResult<IEnumerable<AppointmentDto>>> GetAppointments(int id, CancellationToken ct)
+        {
+            var appointments = await _patientService.GetAppointmentsAsync(id, ct);
+
+            return appointments is null ? NotFound() : Ok(appointments);
+        }
+
         [HttpDelete("{id:int}")]
         [ProducesResponseType(StatusCodes.Status204NoContent)]
         [ProducesResponseType(StatusCodes.Status404NotFound)]
-        public async Task<ActionResult<PatientDto>> Deete(int id, CancellationToken ct)
+        public async Task<ActionResult<PatientDto>> Delete(int id, CancellationToken ct)
         {
             return await _patientService.DeleteAsync(id, ct) ? NoContent() : NotFound();
         }
